@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fusion Feast | Chinese & Pizza</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .food-card:hover { transform: translateY(-5px); transition: 0.3s; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <nav class="bg-red-700 text-white p-4 sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold italic">Fusion Feast</h1>
+            <div class="space-x-6">
+                <a href="#menu" class="hover:underline">Menu</a>
+                <button onclick="toggleCart()" class="bg-yellow-500 px-4 py-1 rounded text-black font-bold">
+                    Cart (<span id="cart-count">0</span>)
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-cover bg-center h-64 flex items-center justify-center" style="background-image: url('https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1000&q=80');">
+        <div class="bg-black bg-opacity-50 p-8 rounded text-center">
+            <h2 class="text-4xl text-white font-bold">Best Chinese & Pizzas in Town</h2>
+            <p class="text-yellow-400 mt-2">Authentic taste, delivered hot!</p>
+        </div>
+    </header>
+
+    <section id="menu" class="container mx-auto py-12 px-4">
+        <h3 class="text-3xl font-bold text-center mb-10 border-b-2 border-red-700 pb-2">Our Pizza Specialties</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white rounded-lg shadow-md overflow-hidden food-card">
+                <img src="https://images.unsplash.com/photo-1574071318508-1cdbad80ad38?auto=format&fit=crop&w=500&q=60" alt="Margherita" class="w-full h-48 object-cover">
+                <div class="p-4">
+                    <h4 class="text-xl font-bold">Classic Margherita</h4>
+                    <p class="text-gray-600 text-sm mb-4">Fresh tomato sauce, mozzarella, and basil.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-lg font-bold text-red-700">₹299</span>
+                        <button onclick="addToCart('Margherita', 299)" class="bg-red-700 text-white px-4 py-2 rounded hover:bg-red-800">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md overflow-hidden food-card">
+                <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=60" alt="Schezwan Pizza" class="w-full h-48 object-cover">
+                <div class="p-4">
+                    <h4 class="text-xl font-bold">Schezwan Paneer Pizza</h4>
+                    <p class="text-gray-600 text-sm mb-4">Spicy Chinese Schezwan base with paneer chunks.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-lg font-bold text-red-700">₹399</span>
+                        <button onclick="addToCart('Schezwan Paneer', 399)" class="bg-red-700 text-white px-4 py-2 rounded hover:bg-red-800">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md overflow-hidden food-card">
+                <img src="https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?auto=format&fit=crop&w=500&q=60" alt="Veggie Supreme" class="w-full h-48 object-cover">
+                <div class="p-4">
+                    <h4 class="text-xl font-bold">Veggie Supreme</h4>
+                    <p class="text-gray-600 text-sm mb-4">Capsicum, Onion, Mushroom, and Baby corn.</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-lg font-bold text-red-700">₹349</span>
+                        <button onclick="addToCart('Veggie Supreme', 349)" class="bg-red-700 text-white px-4 py-2 rounded hover:bg-red-800">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-80 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-[60] p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Your Order</h2>
+            <button onclick="toggleCart()" class="text-2xl">&times;</button>
+        </div>
+        <div id="cart-items" class="space-y-4 mb-6">
+            </div>
+        <div class="border-t pt-4">
+            <div class="flex justify-between font-bold text-xl mb-6">
+                <span>Total:</span>
+                <span>₹<span id="total-price">0</span></span>
+            </div>
+            <button onclick="placeOrder()" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700">Checkout Now</button>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+        let total = 0;
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            sidebar.classList.toggle('translate-x-full');
+        }
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            updateCart();
+        }
+
+        function updateCart() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const itemsContainer = document.getElementById('cart-items');
+            itemsContainer.innerHTML = '';
+            total = 0;
+
+            cart.forEach((item, index) => {
+                total += item.price;
+                itemsContainer.innerHTML += `
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <span>${item.name}</span>
+                        <span>₹${item.price}</span>
+                    </div>
+                `;
+            });
+            document.getElementById('total-price').innerText = total;
+        }
+
+        function placeOrder() {
+            if(cart.length === 0) return alert("Cart is empty!");
+            alert("Order Placed Successfully! Total: ₹" + total + "\nThank you for choosing Fusion Feast.");
+            cart = [];
+            updateCart();
+            toggleCart();
+        }
+    </script>
+</body>
+                          </html>
+                          
